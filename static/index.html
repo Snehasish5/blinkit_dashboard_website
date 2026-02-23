@@ -302,6 +302,139 @@
       .sidebar { width: 100%; }
       .kpi-grid, .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
     }
+
+    @media (max-width: 768px) {
+
+      body {
+        flex-direction: column;
+      }
+
+      /* Header */
+      header {
+        padding: 0 1rem;
+        height: 60px;
+      }
+
+      .logo img {
+        height: 32px;
+      }
+
+      .logo-text {
+        font-size: 1.1rem;
+        margin-left: 0;
+      }
+
+      .header-nav {
+        display: none; /* Hide nav links on small screens */
+      }
+
+      /* Layout */
+      .main-layout {
+        flex-direction: column;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 100%;
+        border-radius: 0;
+        padding: 1.5rem 1rem;
+      }
+
+      .sidebar-logo img {
+        max-width: 120px;
+      }
+
+      .sidebar-tagline {
+        font-size: 0.75rem;
+        margin-left: 0;
+      }
+
+      .filter-section-title {
+        font-size: 0.8rem;
+      }
+
+      .filter-group label {
+        font-size: 0.7rem;
+      }
+
+      .filter-select {
+        font-size: 0.8rem;
+        padding: 8px 10px;
+      }
+
+      .btn-reset-sidebar {
+        padding: 10px;
+        font-size: 0.8rem;
+      }
+
+      .sidebar-icons {
+        flex-direction: row;
+        justify-content: center;
+        gap: 1rem;
+        padding-top: 1.5rem;
+      }
+
+      .sidebar-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+      }
+
+      /* Content */
+      .content {
+        padding: 1.5rem 1rem;
+      }
+
+      .content-title {
+        font-size: 1.2rem;
+      }
+
+      .content-subtitle {
+        font-size: 0.8rem;
+      }
+
+      /* KPI Grid */
+      .kpi-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .kpi-card {
+        padding: 1.25rem;
+      }
+
+      .kpi-value {
+        font-size: 1.75rem;
+      }
+
+      /* Sections */
+      .section-title {
+        font-size: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      /* Charts */
+      .chart-grid-2,
+      .chart-grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-card {
+        padding: 1.25rem;
+      }
+
+      .chart-title {
+        font-size: 0.85rem;
+      }
+
+      .chart-container canvas {
+        max-height: 240px;
+      }
+
+      .chart-container-tall canvas {
+        max-height: 280px;
+      }
+    }
   </style>
 </head>
 <body>
