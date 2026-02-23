@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlinkIT Analytics Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --yellow: #FEE500;
+      --yellow-dark: #E6D000;
+      --green: #7ED957;
+      --green-dark: #6BC043;
+      --white: #FFFFFF;
+      --gray-light: #F5F5F5;
+      --gray: #E0E0E0;
+      --text: #0c0c0c;
+      --text-dim: #0e0d0d;
+    }
+    body {
+      background: var(--gray-light);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    
+    /* Header */
+    header {
+      background: var(--white);
+      border-bottom: 3px solid var(--yellow);
+      padding: 0 3rem;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo img {
+      height: 40px;
+      width: auto;
+    }
+    
+    .logo-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.6rem; font-weight: 900;
+      margin-left: -1rem;
+      color: var(--text);
+    }
+    .header-nav {
+      display: flex;
+      gap: 2.5rem;
+    }
+    .header-nav a {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: color 0.2s;
+    }
+    .header-nav a:hover {
+      color: var(--text);
+    }
+    
+    /* Main Layout */
+    .main-layout {
+      display: flex;
+      flex: 1;
+    }
+    
+    /* Left Sidebar */
+    .sidebar {
+      width: 280px;
+      background: var(--yellow);
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      overflow-y: auto;
+      border-top-right-radius: 20px;
+      border-bottom-right-radius: 20px;
+    }
+    .sidebar-logo {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    .sidebar-logo img {
+      max-width: 150px;
+    }
+    .sidebar-tagline {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text);
+      font-weight: 600;
+      margin-left: -0.6rem;
+    }
+    .filter-section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      letter-spacing: 0.05em;
+    }
+    .filter-group {
+      margin-bottom: 1.5rem;
+    }
+    .filter-group label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .filter-select {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--white);
+      border: 2px solid rgba(0,0,0,0.1);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-select:hover,
+    .filter-select:focus {
+      border-color: var(--text);
+      outline: none;
+    }
+    .sidebar-icons {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 2rem;
+    }
+    .sidebar-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--text);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .sidebar-icon:hover {
+      transform: scale(1.1);
+    }
+    .btn-reset-sidebar {
+      width: 100%;
+      padding: 12px;
+      background: var(--green);
+      border: none;
+      border-radius: 8px;
+      color: rgb(5, 5, 5);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+    }
+    .btn-reset-sidebar:hover {
+      background: var(--green-dark);
+      transform: translateY(-2px);
+    }
+    
+    /* Main Content */
+    .content {
+      flex: 1;
+      padding: 2.5rem;
+      overflow-y: auto;
+    }
+    .content-header {
+      margin-bottom: 2rem;
+    }
+    .content-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .content-subtitle {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+    }
+    .content-subtitle span {
+      color: var(--text);
+      font-weight: 600;
+    }
+    
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .kpi-card {
+      background: var(--white);
+      border: 2px solid var(--gray);
+      border-radius: 12px;
+      padding: 1.75rem;
+      transition: all 0.3s;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+    .kpi-card:nth-child(1) { border-top: 4px solid var(--yellow); }
+    .kpi-card:nth-child(2) { border-top: 4px solid var(--yellow-dark); }
+    .kpi-card:nth-child(3) { border-top: 4px solid var(--green); }
+    .kpi-card:nth-child(4) { border-top: 4px solid var(--green-dark); }
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+    .kpi-card:nth-child(1) .kpi-value { color: var(--yellow-dark); }
+    .kpi-card:nth-child(2) .kpi-value { color: var(--yellow-dark); }
+    .kpi-card:nth-child(3) .kpi-value { color: var(--green-dark); }
+    .kpi-card:nth-child(4) .kpi-value { color: var(--green-dark); }
+    
+    /* Section Title */
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    
+    /* Chart Grid */
+    .chart-grid {
+      display: grid;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+    .chart-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .chart-grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .chart-card {
+      background: var(--white);
+      border: 2px solid var(--gray);
+      border-radius: 12px;
+      padding: 1.75rem;
+      transition: all 0.3s;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    .chart-card:hover {
+      border-color: var(--yellow);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+    .chart-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1.25rem;
+      text-transform: uppercase;
+    }
+    .chart-container canvas { max-height: 280px; }
+    .chart-container-tall canvas { max-height: 360px; }
+    
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .chart-grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .main-layout { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .kpi-grid, .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <img src="/static/images/Blinkit.png" alt="Blinkit Logo">
+    <div class="logo-text">Blinkit</div>
+    <br>
+    <div class="sidebar-tagline">India's Last Minute App</div>
+  </div>
+  <nav class="header-nav">
+    <a href="#overview">Overview</a>
+    <a href="#sales">Sales</a>
+    <a href="#outlets">Outlets</a>
+    <a href="#analytics">Analytics</a>
+  </nav>
+</header>
+
+<div class="main-layout">
+  <!-- Left Sidebar -->
+  <aside class="sidebar">    
+    <div class="filter-section-title">
+      ≡ FILTER PANEL
+    </div>
+    
+    <div class="filter-group">
+      <label>Outlet Location Type</label>
+      <select class="filter-select" id="location-filter">
+        <option value="">All</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label>Outlet Size</label>
+      <select class="filter-select" id="size-filter">
+        <option value="">All</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label>Item Type</label>
+      <select class="filter-select" id="item-filter">
+        <option value="">All</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label>Fat Content</label>
+      <select class="filter-select" id="fat-filter">
+        <option value="">All</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label>Outlet Type</label>
+      <select class="filter-select" id="type-filter">
+        <option value="">All</option>
+      </select>
+    </div>
+    
+    <button class="btn-reset-sidebar" onclick="resetFilters()">Reset</button>
+    
+    <div class="sidebar-icons">
+      <div class="footer-text">BlinkIT Analytics Website</div>
+      <div class="footer-copyright">©2026 All Rights Reserved</div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="content">
+    <div class="content-header">
+      <h1 class="content-title">Grocery Dashboard</h1>
+      <p class="content-subtitle">Showing <span id="item-count">8,523</span> items</p>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid" id="overview">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Items</div>
+        <div class="kpi-value" id="kpi-items">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Sales</div>
+        <div class="kpi-value" id="kpi-sales">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Rating</div>
+        <div class="kpi-value" id="kpi-rating">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Weight</div>
+        <div class="kpi-value" id="kpi-weight">—</div>
+      </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="section-title" id="sales">Sales Analytics</div>
+    <div class="chart-grid chart-grid-3">
+      <div class="chart-card">
+        <div class="chart-title">Outlet Type</div>
+        <div class="chart-container"><canvas id="chart-outlet-type"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Location</div>
+        <div class="chart-container"><canvas id="chart-location"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Fat Content</div>
+        <div class="chart-container"><canvas id="chart-fat"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="section-title" id="outlets">Category Analysis</div>
+    <div class="chart-grid chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">Top 10 Categories</div>
+        <div class="chart-container chart-container-tall"><canvas id="chart-items"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Outlet Performance</div>
+        <div class="chart-container chart-container-tall"><canvas id="chart-size"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Charts Row 3 -->
+    <div class="section-title" id="analytics">Insights</div>
+    <div class="chart-grid chart-grid-3">
+      <div class="chart-card">
+        <div class="chart-title">Timeline</div>
+        <div class="chart-container"><canvas id="chart-year"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Visibility</div>
+        <div class="chart-container"><canvas id="chart-visibility"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Ratings</div>
+        <div class="chart-container"><canvas id="chart-ratings"></canvas></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const API = '';
+const filters = { fat_content: null, item_type: null, location: null, outlet_size: null, outlet_type: null };
+const charts = {};
+
+Chart.defaults.color = '#666666';
+Chart.defaults.borderColor = '#E0E0E0';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+
+const COLORS = {
+  yellow: '#FEE500',
+  yellowDark: '#E6D000',
+  green: '#7ED957',
+  greenDark: '#6BC043',
+  orange: '#FFB84D',
+};
+
+async function init() {
+  const res = await fetch(`${API}/api/filters`);
+  const data = await res.json();
+
+  populateFilter('fat-filter', data.fat_content);
+  populateFilter('item-filter', data.item_types);
+  populateFilter('location-filter', data.locations);
+  populateFilter('size-filter', data.outlet_sizes);
+  populateFilter('type-filter', data.outlet_types);
+
+  document.getElementById('fat-filter').onchange = (e) => { filters.fat_content = e.target.value || null; refreshAll(); };
+  document.getElementById('item-filter').onchange = (e) => { filters.item_type = e.target.value || null; refreshAll(); };
+  document.getElementById('location-filter').onchange = (e) => { filters.location = e.target.value || null; refreshAll(); };
+  document.getElementById('size-filter').onchange = (e) => { filters.outlet_size = e.target.value || null; refreshAll(); };
+  document.getElementById('type-filter').onchange = (e) => { filters.outlet_type = e.target.value || null; refreshAll(); };
+
+  await refreshAll();
+}
+
+function populateFilter(id, values) {
+  const select = document.getElementById(id);
+  values.forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = v;
+    select.appendChild(opt);
+  });
+}
+
+function resetFilters() {
+  Object.keys(filters).forEach(k => filters[k] = null);
+  document.querySelectorAll('.filter-select').forEach(s => s.selectedIndex = 0);
+  refreshAll();
+}
+
+function buildQuery() {
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([k, v]) => {
+    if (v) params.append(k, v);
+  });
+  return params.toString() ? '?' + params.toString() : '';
+}
+
+async function refreshAll() {
+  const q = buildQuery();
+  const [kpis, outletType, location, fat, items, size, year, visibility, ratings] = await Promise.all([
+    fetch(`${API}/api/kpis${q}`).then(r => r.json()),
+    fetch(`${API}/api/sales-by-outlet-type${q}`).then(r => r.json()),
+    fetch(`${API}/api/sales-by-location${q}`).then(r => r.json()),
+    fetch(`${API}/api/fat-content-split${q}`).then(r => r.json()),
+    fetch(`${API}/api/sales-by-item-type${q}`).then(r => r.json()),
+    fetch(`${API}/api/outlet-size-performance${q}`).then(r => r.json()),
+    fetch(`${API}/api/sales-by-year${q}`).then(r => r.json()),
+    fetch(`${API}/api/visibility-analysis${q}`).then(r => r.json()),
+    fetch(`${API}/api/rating-distribution${q}`).then(r => r.json()),
+  ]);
+
+  document.getElementById('kpi-items').textContent = kpis.total_items.toLocaleString();
+  document.getElementById('kpi-sales').textContent = '$' + (kpis.total_sales / 1000).toFixed(1) + 'M';
+  document.getElementById('kpi-rating').textContent = kpis.avg_rating.toFixed(1);
+  document.getElementById('kpi-weight').textContent = kpis.avg_item_weight.toFixed(1) + ' kg';
+  document.getElementById('item-count').textContent = kpis.total_items.toLocaleString();
+
+  renderOutletType(outletType);
+  renderLocation(location);
+  renderFat(fat);
+  renderItems(items);
+  renderSize(size);
+  renderYear(year);
+  renderVisibility(visibility);
+  renderRatings(ratings);
+}
+
+function makeChart(id, config) {
+  if (charts[id]) charts[id].destroy();
+  const ctx = document.getElementById(id).getContext('2d');
+  charts[id] = new Chart(ctx, config);
+}
+
+function renderOutletType(d) {
+  makeChart('chart-outlet-type', {
+    type: 'bar',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        data: d.sales,
+        backgroundColor: [COLORS.yellow, COLORS.yellowDark, COLORS.green, COLORS.greenDark],
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: '#E0E0E0' } }
+      }
+    }
+  });
+}
+
+function renderLocation(d) {
+  makeChart('chart-location', {
+    type: 'doughnut',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        data: d.sales,
+        backgroundColor: [COLORS.green, COLORS.yellow, COLORS.greenDark],
+        borderWidth: 3,
+        borderColor: '#FFFFFF',
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '65%',
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+}
+
+function renderFat(d) {
+  makeChart('chart-fat', {
+    type: 'pie',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        data: d.items,
+        backgroundColor: [COLORS.green, COLORS.yellow],
+        borderWidth: 3,
+        borderColor: '#FFFFFF',
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+}
+
+function renderItems(d) {
+  makeChart('chart-items', {
+    type: 'bar',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        data: d.sales,
+        backgroundColor: COLORS.yellow,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#E0E0E0' } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+function renderSize(d) {
+  makeChart('chart-size', {
+    type: 'bar',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        data: d.sales,
+        backgroundColor: COLORS.yellow,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: '#E0E0E0' } }
+      }
+    }
+  });
+}
+
+function renderYear(d) {
+  makeChart('chart-year', {
+    type: 'line',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        data: d.sales,
+        borderColor: COLORS.yellow,
+        backgroundColor: (ctx) => {
+          const gradient = ctx.chart.ctx.createLinearGradient(0, 0, 0, 300);
+          gradient.addColorStop(0, 'rgba(254, 229, 0, 0.3)');
+          gradient.addColorStop(1, 'rgba(254, 229, 0, 0)');
+          return gradient;
+        },
+        fill: true,
+        tension: 0.4,
+        borderWidth: 3,
+        pointRadius: 0,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: '#E0E0E0' } }
+      }
+    }
+  });
+}
+
+function renderVisibility(d) {
+  makeChart('chart-visibility', {
+    type: 'bar',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        data: d.avg_sales,
+        backgroundColor: [COLORS.yellow, COLORS.yellowDark, COLORS.green, COLORS.greenDark, COLORS.orange],
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: '#E0E0E0' } }
+      }
+    }
+  });
+}
+
+function renderRatings(d) {
+  makeChart('chart-ratings', {
+    type: 'doughnut',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        data: d.counts,
+        backgroundColor: [COLORS.yellow, COLORS.green, COLORS.orange, COLORS.yellowDark, COLORS.greenDark],
+        borderWidth: 3,
+        borderColor: '#FFFFFF',
+      }]
+    },
+    options: {
+      responsive: true,
+      cutout: '50%',
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>
